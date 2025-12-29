@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Потребители{% endblock %}
+{% block content %}
+  <h1>Потребители электроэнергии</h1>
+  
+  <div class="mb-4">
+    <form method="get" class="row g-3">
+      <div class="col-md-6">
+        <input type="text" class="form-control" name="search" placeholder="Поиск..." value="{{ search_query }}">
+      </div>
+      <div class="col-md-4">
+        <select class="form-control" name="type">
+          <option value="">Все типы</option>
+          <option value="individual" {% if consumer_type == 'individual' %}selected{% endif %}>Физические лица</option>
+          <option value="legal" {% if consumer_type == 'legal' %}selected{% endif %}>Юридические лица</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Поиск</button>
+      </div>
+    </form>
+  </div>
+  
+  {% for consumer in page_obj %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">
+          <a href="{% url 'consumers:consumer_detail' consumer_id=consumer.id %}">
+            {{ consumer.get_full_name }}
+          </a>
+        </h5>
+        <p class="card-text">
+          <strong>Тип:</strong> {{ consumer.get_consumer_type_display }}<br>
+          <strong>Телефон:</strong> {{ consumer.phone }}<br>
+          {% if consumer.email %}
+            <strong>Email:</strong> {{ consumer.email }}<br>
+          {% endif %}
+          <strong>Адрес:</strong> {{ consumer.address }}
+        </p>
+        <p class="card-text">
+          <small class="text-muted">Договоров: {{ consumer.contracts.count }}</small>
+        </p>
+      </div>
+    </div>
+  {% empty %}
+    <p>Потребители не найдены.</p>
+  {% endfor %}
+  
+  {% include 'includes/paginator.html' %}
+{% endblock %}
+

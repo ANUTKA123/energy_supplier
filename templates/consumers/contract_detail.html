@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Договор №{{ contract.contract_number }}{% endblock %}
+{% block content %}
+  <h1>Договор №{{ contract.contract_number }}</h1>
+  
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">Информация о договоре</h5>
+      <p><strong>Потребитель:</strong> {{ contract.consumer.get_full_name }}</p>
+      <p><strong>Тариф:</strong> {{ contract.tariff }}</p>
+      <p><strong>Статус:</strong> {{ contract.get_status_display }}</p>
+      <p><strong>Период действия:</strong> с {{ contract.start_date }} по {{ contract.end_date|default:"бессрочно" }}</p>
+      {% if contract.notes %}
+        <p><strong>Примечания:</strong> {{ contract.notes }}</p>
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Всего потреблено</h5>
+          <p class="card-text">{{ total_consumed }} кВт·ч</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Оплачено</h5>
+          <p class="card-text">{{ total_paid }} руб.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">К оплате</h5>
+          <p class="card-text">{{ total_due }} руб.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <h2>Потребление</h2>
+  {% if user.is_authenticated %}
+    <a href="{% url 'consumers:consumption_create' contract_id=contract.id %}" class="btn btn-primary mb-3">Добавить потребление</a>
+  {% endif %}
+  
+  {% for consumption in page_obj %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Период: {{ consumption.period_start }} - {{ consumption.period_end }}</h5>
+        <p class="card-text">
+          <strong>Потреблено:</strong> {{ consumption.kwh_consumed }} кВт·ч<br>
+          <strong>Стоимость:</strong> {{ consumption.total_cost }} руб.<br>
+          <strong>Показания счетчика:</strong> {{ consumption.previous_meter_reading }} → {{ consumption.meter_reading }}
+        </p>
+        {% if user.is_authenticated %}
+          <a href="{% url 'consumers:payment_create' consumption_id=consumption.id %}" class="btn btn-sm btn-success">Добавить платеж</a>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p>Потребление не найдено.</p>
+  {% endfor %}
+  
+  {% include 'includes/paginator.html' %}
+  
+  <h2 class="mt-4">Платежи</h2>
+  {% for payment in payments %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Платеж на сумму {{ payment.amount }} руб.</h5>
+        <p class="card-text">
+          <strong>Срок оплаты:</strong> {{ payment.due_date }}<br>
+          {% if payment.payment_date %}
+            <strong>Дата оплаты:</strong> {{ payment.payment_date }}<br>
+          {% endif %}
+          <strong>Статус:</strong> {{ payment.get_status_display }}<br>
+          {% if payment.payment_method %}
+            <strong>Способ оплаты:</strong> {{ payment.get_payment_method_display }}<br>
+          {% endif %}
+        </p>
+        {% if user.is_authenticated %}
+          <a href="{% url 'consumers:payment_update' payment_id=payment.id %}" class="btn btn-sm btn-primary">Редактировать</a>
+        {% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p>Платежи не найдены.</p>
+  {% endfor %}
+{% endblock %}
+

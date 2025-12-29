@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Профиль пользователя {{ profile_user.username }}{% endblock %}
+{% block content %}
+  <h1>Профиль пользователя {{ profile_user.username }}</h1>
+  
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">Информация о пользователе</h5>
+      <p><strong>Имя:</strong> {{ profile_user.first_name }}</p>
+      <p><strong>Фамилия:</strong> {{ profile_user.last_name }}</p>
+      <p><strong>Email:</strong> {{ profile_user.email }}</p>
+      {% if user == profile_user %}
+        <a href="{% url 'users:profile_edit' %}" class="btn btn-primary">Редактировать профиль</a>
+        <a href="{% url 'password_change' %}" class="btn btn-secondary">Изменить пароль</a>
+      {% endif %}
+    </div>
+  </div>
+  
+  {% if consumer %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Информация о потребителе</h5>
+        <p><strong>Тип:</strong> {{ consumer.get_consumer_type_display }}</p>
+        <p><strong>Телефон:</strong> {{ consumer.phone }}</p>
+        <p><strong>Адрес:</strong> {{ consumer.address }}</p>
+      </div>
+    </div>
+    
+    <h2>История потребления</h2>
+    {% for consumption in page_obj %}
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">Период: {{ consumption.period_start }} - {{ consumption.period_end }}</h5>
+          <p class="card-text">
+            <strong>Потреблено:</strong> {{ consumption.kwh_consumed }} кВт·ч<br>
+            <strong>Стоимость:</strong> {{ consumption.total_cost }} руб.<br>
+            <strong>Договор:</strong> №{{ consumption.contract.contract_number }}
+          </p>
+        </div>
+      </div>
+    {% empty %}
+      <p>История потребления пуста.</p>
+    {% endfor %}
+    {% include 'includes/paginator.html' %}
+  {% endif %}
+{% endblock %}
+

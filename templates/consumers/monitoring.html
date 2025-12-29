@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Мониторинг оплаты{% endblock %}
+{% block content %}
+  <h1>Мониторинг оплаты</h1>
+  
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Просроченные платежи</h5>
+          <p class="card-text">{{ total_overdue }} руб.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Ожидающие оплаты</h5>
+          <p class="card-text">{{ total_pending }} руб.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <h2>Просроченные платежи</h2>
+  {% for payment in page_obj %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">
+          {{ payment.consumption.contract.consumer.get_full_name }} - {{ payment.amount }} руб.
+        </h5>
+        <p class="card-text">
+          <strong>Договор:</strong> №{{ payment.consumption.contract.contract_number }}<br>
+          <strong>Срок оплаты:</strong> {{ payment.due_date }}<br>
+          <strong>Период:</strong> {{ payment.consumption.period_start }} - {{ payment.consumption.period_end }}<br>
+          <strong>Статус:</strong> {{ payment.get_status_display }}
+        </p>
+        <a href="{% url 'consumers:contract_detail' contract_id=payment.consumption.contract.id %}" class="btn btn-sm btn-primary">Подробнее</a>
+      </div>
+    </div>
+  {% empty %}
+    <p>Просроченных платежей нет.</p>
+  {% endfor %}
+  
+  {% include 'includes/paginator.html' %}
+  
+  <h2 class="mt-4">Предстоящие платежи</h2>
+  {% for payment in upcoming_payments %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">
+          {{ payment.consumption.contract.consumer.get_full_name }} - {{ payment.amount }} руб.
+        </h5>
+        <p class="card-text">
+          <strong>Срок оплаты:</strong> {{ payment.due_date }}<br>
+          <strong>Договор:</strong> №{{ payment.consumption.contract.contract_number }}
+        </p>
+      </div>
+    </div>
+  {% empty %}
+    <p>Предстоящих платежей нет.</p>
+  {% endfor %}
+{% endblock %}
+

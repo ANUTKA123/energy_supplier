@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ consumer.get_full_name }}{% endblock %}
+{% block content %}
+  <h1>{{ consumer.get_full_name }}</h1>
+  
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title">Информация о потребителе</h5>
+      <p><strong>Тип:</strong> {{ consumer.get_consumer_type_display }}</p>
+      {% if consumer.consumer_type == 'individual' %}
+        <p><strong>Имя:</strong> {{ consumer.first_name }}</p>
+        <p><strong>Фамилия:</strong> {{ consumer.last_name }}</p>
+        {% if consumer.middle_name %}
+          <p><strong>Отчество:</strong> {{ consumer.middle_name }}</p>
+        {% endif %}
+      {% else %}
+        <p><strong>Название компании:</strong> {{ consumer.company_name }}</p>
+        {% if consumer.inn %}
+          <p><strong>ИНН:</strong> {{ consumer.inn }}</p>
+        {% endif %}
+      {% endif %}
+      <p><strong>Телефон:</strong> {{ consumer.phone }}</p>
+      {% if consumer.email %}
+        <p><strong>Email:</strong> {{ consumer.email }}</p>
+      {% endif %}
+      <p><strong>Адрес:</strong> {{ consumer.address }}</p>
+    </div>
+  </div>
+  
+  <h2>Договоры</h2>
+  {% for contract in contracts %}
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="card-title">
+          <a href="{% url 'consumers:contract_detail' contract_id=contract.id %}">
+            Договор №{{ contract.contract_number }}
+          </a>
+        </h5>
+        <p class="card-text">
+          <strong>Тариф:</strong> {{ contract.tariff }}<br>
+          <strong>Статус:</strong> {{ contract.get_status_display }}<br>
+          <strong>Период действия:</strong> с {{ contract.start_date }} по {{ contract.end_date|default:"бессрочно" }}
+        </p>
+      </div>
+    </div>
+  {% empty %}
+    <p>Договоры не найдены.</p>
+  {% endfor %}
+{% endblock %}
+
